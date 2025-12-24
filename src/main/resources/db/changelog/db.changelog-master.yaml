@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - include:
+      file: classpath:db/changelog/v1-init-schema.yaml
+  - include:
+      file: classpath:db/changelog/v2-seed-roles.yaml
+  - include:
+      file: classpath:db/changelog/v3-catalog.yaml

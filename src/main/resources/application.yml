@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: library
+  datasource:
+    url: jdbc:postgresql://localhost:5432/library
+    username: postgres
+    password: 1234
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+    open-in-view: false
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+    enabled: true
+
+server:
+  port: 8080
+
+app:
+  jwt:
+    secret: change-me-please-to-a-long-32bytes-secret-key-123456
+    expiration-ms: 3600000
+
+logging:
+  level:
+    org.springframework.security: INFO
+    com.example.demo: INFO
+

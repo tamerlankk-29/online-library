@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Online Library Demo UI</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; margin: 20px; }
+    h2 { margin-top: 32px; }
+    fieldset { margin: 8px 0 16px; }
+    input, textarea { padding: 6px; margin: 4px 0; width: 320px; max-width: 100%; }
+    button { padding: 6px 10px; margin-right: 6px; }
+    .row { display: flex; gap: 24px; flex-wrap: wrap; }
+    .card { border: 1px solid #ddd; border-radius: 6px; padding: 12px; min-width: 320px; }
+    pre { background: #f7f7f7; padding: 10px; border: 1px solid #eee; overflow: auto; }
+    #auth-state { font-weight: bold; }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+      <a class="navbar-brand" href="/index.html">Online Library</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarsExample" aria-controls="navbarsExample" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarsExample">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item"><a class="nav-link active" href="/index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="/auth.html">Auth</a></li>
+          <li class="nav-item"><a class="nav-link" href="/admin.html">Admin</a></li>
+          <li class="nav-item"><a class="nav-link" href="/authors.html">Authors</a></li>
+          <li class="nav-item"><a class="nav-link" href="/genres.html">Genres</a></li>
+          <li class="nav-item"><a class="nav-link" href="/books.html">Books</a></li>
+        </ul>
+        <span id="nav-auth-state" class="badge bg-secondary">Auth: OFF</span>
+        <button id="btnNavLogout" class="btn btn-outline-warning ms-3">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container my-4">
+  <h1 class="mb-3">Online Library — простая HTML-проверка API</h1>
+  <p id="auth-state" class="alert alert-secondary py-2">Проверка токена...</p>
+  <p>
+    Подробная проверка доступна в Postman: импортируйте файл
+    <code>docs/postman/online-library.postman_collection.json</code> из проекта.
+  </p>
+
+  <script src="/ui.js"></script>
+
+  <h2>1) Аутентификация</h2>
+  <div class="row">
+    <div class="card">
+      <h3>Регистрация</h3>
+      <fieldset>
+        <label>Email<br><input id="regEmail" placeholder="user@mail.com" /></label><br>
+        <label>Password<br><input id="regPass" type="password" placeholder="Secret#123" /></label><br>
+        <label>Full name<br><input id="regName" placeholder="User Name" /></label><br>
+        <button id="btnRegister">POST /api/auth/register</button>
+      </fieldset>
+      <pre id="outRegister"></pre>
+    </div>
+
+    <div class="card">
+      <h3>Логин</h3>
+      <fieldset>
+        <label>Email<br><input id="logEmail" placeholder="admin@library.local" /></label><br>
+        <label>Password<br><input id="logPass" type="password" placeholder="Admin#12345" /></label><br>
+        <button id="btnLogin">POST /api/auth/login</button>
+        <button id="btnLogout" type="button">Logout (clear token)</button>
+      </fieldset>
+      <pre id="outLogin"></pre>
+    </div>
+
+    <div class="card">
+      <h3>Профиль</h3>
+      <fieldset>
+        <button id="btnMe">GET /api/auth/me</button>
+      </fieldset>
+      <fieldset>
+        <label>Full name<br><input id="profName" placeholder="New Name" /></label><br>
+        <button id="btnProfile">PATCH /api/auth/profile</button>
+      </fieldset>
+      <fieldset>
+        <label>Old password<br><input id="oldPwd" type="password" /></label><br>
+        <label>New password<br><input id="newPwd" type="password" /></label><br>
+        <button id="btnChangePwd">POST /api/auth/change-password</button>
+      </fieldset>
+      <pre id="outProfile"></pre>
+    </div>
+  </div>
+
+  <h2>2) Админ: пользователи</h2>
+  <div class="row">
+    <div class="card">
+      <h3>Список пользователей</h3>
+      <button id="btnUsers">GET /api/admin/users</button>
+      <pre id="outUsers"></pre>
+    </div>
+
+    <div class="card">
+      <h3>Создать пользователя</h3>
+      <fieldset>
+        <label>Email<br><input id="admEmail" placeholder="lib@mail.com" /></label><br>
+        <label>Password<br><input id="admPass" type="password" placeholder="Lib#12345" /></label><br>
+        <label>Full name<br><input id="admName" placeholder="Librarian One" /></label><br>
+        <label>Roles (через запятую)<br><input id="admRoles" placeholder="LIBRARIAN,USER" /></label><br>
+        <button id="btnCreateUser">POST /api/admin/users</button>
+      </fieldset>
+      <pre id="outCreateUser"></pre>
+    </div>
+
+    <div class="card">
+      <h3>Операции над пользователем</h3>
+      <fieldset>
+        <label>User ID<br><input id="admUserId" placeholder="2" /></label><br>
+        <label>New roles (comma separated)<br><input id="admNewRoles" placeholder="USER,LIBRARIAN" /></label><br>
+        <button id="btnUpdateRoles">PATCH roles</button>
+        <button id="btnBlock">PATCH block</button>
+        <button id="btnUnblock">PATCH unblock</button>
+        <button id="btnDeleteUser">DELETE user</button>
+      </fieldset>
+      <pre id="outUserOps"></pre>
+    </div>
+  </div>
+
+  <h2>3) Каталог — Authors / Genres / Books</h2>
+  <div class="row">
+    <div class="card">
+      <h3>Authors</h3>
+      <button id="btnAuthors">GET /api/authors</button>
+      <fieldset>
+        <label>ID<br><input id="authorId" placeholder="1" /></label>
+        <button id="btnAuthorGet">GET /api/authors/{id}</button>
+      </fieldset>
+      <fieldset>
+        <label>Name<br><input id="authorName" placeholder="J. R. R. Tolkien" /></label><br>
+        <label>Birth date (YYYY-MM-DD)<br><input id="authorBirth" placeholder="1892-01-03" /></label><br>
+        <label>Bio<br><input id="authorBio" placeholder="English writer" /></label><br>
+        <button id="btnAuthorCreate">POST /api/authors</button>
+      </fieldset>
+      <fieldset>
+        <label>Update ID<br><input id="authorUpdId" placeholder="1" /></label><br>
+        <label>New name<br><input id="authorUpdName" placeholder="John Tolkien" /></label><br>
+        <button id="btnAuthorUpdate">PUT /api/authors/{id}</button>
+        <button id="btnAuthorDelete">DELETE /api/authors/{id}</button>
+      </fieldset>
+      <pre id="outAuthors"></pre>
+    </div>
+
+    <div class="card">
+      <h3>Genres</h3>
+      <button id="btnGenres">GET /api/genres</button>
+      <fieldset>
+        <label>ID<br><input id="genreId" placeholder="1" /></label>
+        <button id="btnGenreGet">GET /api/genres/{id}</button>
+      </fieldset>
+      <fieldset>
+        <label>Name<br><input id="genreName" placeholder="Fantasy" /></label><br>
+        <button id="btnGenreCreate">POST /api/genres</button>
+      </fieldset>
+      <fieldset>
+        <label>Update ID<br><input id="genreUpdId" placeholder="1" /></label><br>
+        <label>New name<br><input id="genreUpdName" placeholder="Epic Fantasy" /></label><br>
+        <button id="btnGenreUpdate">PUT /api/genres/{id}</button>
+        <button id="btnGenreDelete">DELETE /api/genres/{id}</button>
+      </fieldset>
+      <pre id="outGenres"></pre>
+    </div>
+
+    <div class="card">
+      <h3>Books</h3>
+      <button id="btnBooks">GET /api/books</button>
+      <fieldset>
+        <label>ID<br><input id="bookId" placeholder="1" /></label>
+        <button id="btnBookGet">GET /api/books/{id}</button>
+      </fieldset>
+      <fieldset>
+        <label>Title<br><input id="bookTitle" placeholder="The Hobbit" /></label><br>
+        <label>ISBN<br><input id="bookIsbn" placeholder="9780000000001" /></label><br>
+        <label>Published (YYYY-MM-DD)<br><input id="bookPub" placeholder="1937-09-21" /></label><br>
+        <label>Description<br><input id="bookDesc" placeholder="..." /></label><br>
+        <label>Copies total<br><input id="bookCt" type="number" value="3" /></label><br>
+        <label>Copies available<br><input id="bookCa" type="number" value="3" /></label><br>
+        <label>Author IDs (comma)<br><input id="bookAuthors" placeholder="1,2" /></label><br>
+        <label>Genre IDs (comma)<br><input id="bookGenres" placeholder="1" /></label><br>
+        <button id="btnBookCreate">POST /api/books</button>
+      </fieldset>
+      <fieldset>
+        <label>Update ID<br><input id="bookUpdId" placeholder="1" /></label><br>
+        <label>New title<br><input id="bookUpdTitle" placeholder="The Hobbit (Updated)" /></label><br>
+        <button id="btnBookUpdate">PUT /api/books/{id}</button>
+        <button id="btnBookDelete">DELETE /api/books/{id}</button>
+      </fieldset>
+      <pre id="outBooks"></pre>
+    </div>
+  </div>
+
+  <script>
+    const j = (id) => document.getElementById(id);
+    const toIds = (str) => (str||'').split(',').map(s=>s.trim()).filter(Boolean).map(Number);
+    const show = (id, data) => j(id).textContent = (typeof data === 'string') ? data : JSON.stringify(data, null, 2);
+
+    // Apply Bootstrap styles dynamically
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('button').forEach(b => b.classList.add('btn','btn-primary','me-1','mb-1'));
+      const logoutBtn = document.getElementById('btnLogout');
+      if (logoutBtn) { logoutBtn.classList.remove('btn-primary'); logoutBtn.classList.add('btn-outline-danger'); }
+      const navLogoutBtn = document.getElementById('btnNavLogout');
+      if (navLogoutBtn) { navLogoutBtn.addEventListener('click', () => clearToken()); }
+      document.querySelectorAll('input, textarea, select').forEach(e => e.classList.add('form-control'));
+      document.querySelectorAll('fieldset').forEach(f => f.classList.add('mb-3'));
+      document.querySelectorAll('.card').forEach(c => c.classList.add('shadow-sm'));
+      document.querySelectorAll('pre').forEach(p => p.classList.add('bg-light','p-2','border','rounded'));
+    });
+
+    // Auth
+    j('btnRegister').onclick = async () => {
+      try {
+        const data = await api('/api/auth/register', {
+          method: 'POST', auth: false,
+          body: { email: j('regEmail').value, password: j('regPass').value, fullName: j('regName').value }
+        });
+        show('outRegister', data);
+      } catch (e) { show('outRegister', e.data || e); }
+    };
+
+    j('btnLogin').onclick = async () => {
+      try {
+        const data = await api('/api/auth/login', {
+          method: 'POST', auth: false,
+          body: { email: j('logEmail').value, password: j('logPass').value }
+        });
+        setToken(data.token);
+        show('outLogin', data);
+      } catch (e) { show('outLogin', e.data || e); }
+    };
+    j('btnLogout').onclick = () => { clearToken(); show('outLogin', 'Token cleared'); };
+
+    j('btnMe').onclick = async () => {
+      try { show('outProfile', await api('/api/auth/me')); } catch (e) { show('outProfile', e.data || e); }
+    };
+    j('btnProfile').onclick = async () => {
+      try { show('outProfile', await api('/api/auth/profile', { method: 'PATCH', body: { fullName: j('profName').value } })); } catch (e) { show('outProfile', e.data || e); }
+    };
+    j('btnChangePwd').onclick = async () => {
+      try { await api('/api/auth/change-password', { method: 'POST', body: { oldPassword: j('oldPwd').value, newPassword: j('newPwd').value } }); show('outProfile', 'OK'); } catch (e) { show('outProfile', e.data || e); }
+    };
+
+    // Admin users
+    j('btnUsers').onclick = async () => {
+      try { show('outUsers', await api('/api/admin/users')); } catch (e) { show('outUsers', e.data || e); }
+    };
+    j('btnCreateUser').onclick = async () => {
+      try {
+        const roles = (j('admRoles').value || '').split(',').map(s=>s.trim()).filter(Boolean);
+        show('outCreateUser', await api('/api/admin/users', { method: 'POST', body: {
+          email: j('admEmail').value, password: j('admPass').value, fullName: j('admName').value, roles
+        }}));
+      } catch (e) { show('outCreateUser', e.data || e); }
+    };
+    j('btnUpdateRoles').onclick = async () => {
+      try {
+        const id = j('admUserId').value; const roles = (j('admNewRoles').value||'').split(',').map(s=>s.trim()).filter(Boolean);
+        show('outUserOps', await api(`/api/admin/users/${id}/roles`, { method: 'PATCH', body: { roles } }));
+      } catch (e) { show('outUserOps', e.data || e); }
+    };
+    j('btnBlock').onclick = async () => { try { const id = j('admUserId').value; await api(`/api/admin/users/${id}/block`, { method: 'PATCH' }); show('outUserOps', 'Blocked'); } catch (e) { show('outUserOps', e.data || e); } };
+    j('btnUnblock').onclick = async () => { try { const id = j('admUserId').value; await api(`/api/admin/users/${id}/unblock`, { method: 'PATCH' }); show('outUserOps', 'Unblocked'); } catch (e) { show('outUserOps', e.data || e); } };
+    j('btnDeleteUser').onclick = async () => { try { const id = j('admUserId').value; await api(`/api/admin/users/${id}`, { method: 'DELETE' }); show('outUserOps', 'Deleted'); } catch (e) { show('outUserOps', e.data || e); } };
+
+    // Authors
+    j('btnAuthors').onclick = async () => { try { show('outAuthors', await api('/api/authors')); } catch (e) { show('outAuthors', e.data || e); } };
+    j('btnAuthorGet').onclick = async () => { try { const id=j('authorId').value; show('outAuthors', await api(`/api/authors/${id}`)); } catch (e) { show('outAuthors', e.data || e); } };
+    j('btnAuthorCreate').onclick = async () => { try { show('outAuthors', await api('/api/authors', { method: 'POST', body: { name: j('authorName').value, birthDate: j('authorBirth').value || null, bio: j('authorBio').value || null } })); } catch (e) { show('outAuthors', e.data || e); } };
+    j('btnAuthorUpdate').onclick = async () => { try { const id=j('authorUpdId').value; show('outAuthors', await api(`/api/authors/${id}`, { method: 'PUT', body: { name: j('authorUpdName').value || null } })); } catch (e) { show('outAuthors', e.data || e); } };
+    j('btnAuthorDelete').onclick = async () => { try { const id=j('authorUpdId').value; await api(`/api/authors/${id}`, { method: 'DELETE' }); show('outAuthors', 'Deleted'); } catch (e) { show('outAuthors', e.data || e); } };
+
+    // Genres
+    j('btnGenres').onclick = async () => { try { show('outGenres', await api('/api/genres')); } catch (e) { show('outGenres', e.data || e); } };
+    j('btnGenreGet').onclick = async () => { try { const id=j('genreId').value; show('outGenres', await api(`/api/genres/${id}`)); } catch (e) { show('outGenres', e.data || e); } };
+    j('btnGenreCreate').onclick = async () => { try { show('outGenres', await api('/api/genres', { method: 'POST', body: { name: j('genreName').value } })); } catch (e) { show('outGenres', e.data || e); } };
+    j('btnGenreUpdate').onclick = async () => { try { const id=j('genreUpdId').value; show('outGenres', await api(`/api/genres/${id}`, { method: 'PUT', body: { name: j('genreUpdName').value || null } })); } catch (e) { show('outGenres', e.data || e); } };
+    j('btnGenreDelete').onclick = async () => { try { const id=j('genreUpdId').value; await api(`/api/genres/${id}`, { method: 'DELETE' }); show('outGenres', 'Deleted'); } catch (e) { show('outGenres', e.data || e); } };
+
+    // Books
+    j('btnBooks').onclick = async () => { try { show('outBooks', await api('/api/books')); } catch (e) { show('outBooks', e.data || e); } };
+    j('btnBookGet').onclick = async () => { try { const id=j('bookId').value; show('outBooks', await api(`/api/books/${id}`)); } catch (e) { show('outBooks', e.data || e); } };
+    j('btnBookCreate').onclick = async () => {
+      try {
+        const body = {
+          title: j('bookTitle').value,
+          isbn: j('bookIsbn').value,
+          publishedAt: j('bookPub').value || null,
+          description: j('bookDesc').value || null,
+          copiesTotal: Number(j('bookCt').value),
+          copiesAvailable: Number(j('bookCa').value),
+          authorIds: toIds(j('bookAuthors').value),
+          genreIds: toIds(j('bookGenres').value)
+        };
+        show('outBooks', await api('/api/books', { method: 'POST', body }));
+      } catch (e) { show('outBooks', e.data || e); }
+    };
+    j('btnBookUpdate').onclick = async () => { try { const id=j('bookUpdId').value; show('outBooks', await api(`/api/books/${id}`, { method: 'PUT', body: { title: j('bookUpdTitle').value || null } })); } catch (e) { show('outBooks', e.data || e); } };
+    j('btnBookDelete').onclick = async () => { try { const id=j('bookUpdId').value; await api(`/api/books/${id}`, { method: 'DELETE' }); show('outBooks', 'Deleted'); } catch (e) { show('outBooks', e.data || e); } };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  </div>
+</body>
+</html>

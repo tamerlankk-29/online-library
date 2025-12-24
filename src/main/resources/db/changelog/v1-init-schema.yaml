@@ -1,0 +1,48 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1-create-tables
+      author: cascade
+      changes:
+        - createTable:
+            tableName: roles
+            columns:
+              - column: {name: id, type: BIGSERIAL, constraints: {primaryKey: true}}
+              - column: {name: name, type: VARCHAR(50), constraints: {nullable: false, unique: true}}
+        - createTable:
+            tableName: users
+            columns:
+              - column: {name: id, type: BIGSERIAL, constraints: {primaryKey: true}}
+              - column: {name: email, type: VARCHAR(255), constraints: {nullable: false, unique: true}}
+              - column: {name: password_hash, type: VARCHAR(255), constraints: {nullable: false}}
+              - column: {name: full_name, type: VARCHAR(255), constraints: {nullable: false}}
+              - column: {name: status, type: VARCHAR(32), constraints: {nullable: false}}
+              - column: {name: created_at, type: TIMESTAMP WITH TIME ZONE, defaultValueComputed: CURRENT_TIMESTAMP}
+              - column: {name: updated_at, type: TIMESTAMP WITH TIME ZONE}
+        - createTable:
+            tableName: user_roles
+            columns:
+              - column: {name: user_id, type: BIGINT, constraints: {nullable: false}}
+              - column: {name: role_id, type: BIGINT, constraints: {nullable: false}}
+        - addPrimaryKey:
+            tableName: user_roles
+            columnNames: user_id, role_id
+            constraintName: pk_user_roles
+        - addForeignKeyConstraint:
+            baseTableName: user_roles
+            baseColumnNames: user_id
+            referencedTableName: users
+            referencedColumnNames: id
+            constraintName: fk_user_roles_user
+            onDelete: CASCADE
+        - addForeignKeyConstraint:
+            baseTableName: user_roles
+            baseColumnNames: role_id
+            referencedTableName: roles
+            referencedColumnNames: id
+            constraintName: fk_user_roles_role
+            onDelete: CASCADE
+        - createIndex:
+            tableName: users
+            indexName: idx_users_status
+            columns:
+              - column: {name: status}

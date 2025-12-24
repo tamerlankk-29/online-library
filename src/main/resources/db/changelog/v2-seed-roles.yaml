@@ -1,0 +1,17 @@
+databaseChangeLog:
+  - changeSet:
+      id: 2-seed-roles
+      author: cascade
+      changes:
+        - insert:
+            tableName: roles
+            columns:
+              - column: {name: name, value: 'ADMIN'}
+        - insert:
+            tableName: roles
+            columns:
+              - column: {name: name, value: 'USER'}
+        - insert:
+            tableName: roles
+            columns:
+              - column: {name: name, value: 'LIBRARIAN'}
